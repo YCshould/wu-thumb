@@ -1,1 +1,42 @@
-spring.application.name=wu-thumb
+spring:
+  application:
+    name: wu-thumb
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/wu_thumb
+    username: root
+    password: 20010518
+server:
+  port: 8123
+  servlet:
+    context-path: /api
+
+# springdoc-openapi
+springdoc:
+  group-configs:
+    - group: 'default'
+      packages-to-scan: com.wu.wuthumb.controller
+# knife4j
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: false
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: isDelete # 全局逻辑删除的实体字段名
+      logic-delete-value: 1 # 逻辑已删除值（默认为 1）
+      logic-not-delete-value: 0 # 逻辑未删除值（默认为 0）
+
+# 微信应用配置
+wechat:
+  website:
+    app-id: wx3b51155d6b1c3544  # 应用AppID
+    app-secret: 0c1aa7bc9a7390bbb021efd0ce0d87ae  # 应用AppSecret
+    redirect-uri: https://11zpuq0981950.vicp.fun/api/wx/callback  # 授权回调地址
+    scope: snsapi_userinfo  # 授权作用域：snsapi_userinfo(公众号) 或 snsapi_login(网站应用)
+

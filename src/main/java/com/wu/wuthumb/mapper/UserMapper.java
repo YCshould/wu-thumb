@@ -1,8 +1,8 @@
-package com.wu.wuaicode.mapper;
+package com.wu.wuthumb.mapper;
 
-import com.mybatisflex.core.BaseMapper;
-import com.wu.wuaicode.model.entity.User;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.wu.wuthumb.model.entity.User;
 /**
  * 用户 映射层。
  *

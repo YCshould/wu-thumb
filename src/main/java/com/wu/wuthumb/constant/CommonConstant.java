@@ -1,4 +1,4 @@
-package com.yupi.yuoj.constant;
+package com.wu.wuthumb.constant;
 
 /**
  * 通用常量

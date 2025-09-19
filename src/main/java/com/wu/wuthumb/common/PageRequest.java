@@ -1,4 +1,4 @@
-package com.wu.wuaicode.common;
+package com.wu.wuthumb.common;
 
 import lombok.Data;
 
@@ -24,4 +24,6 @@ public class PageRequest {
      * 排序顺序（默认降序）
      */
     private String sortOrder = "descend";
+
+
 }

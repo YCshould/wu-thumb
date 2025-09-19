@@ -1,7 +1,7 @@
-package com.wu.wuaicode.exception;
+package com.wu.wuthumb.exception;
 
-import com.wu.wuaicode.common.BaseResponse;
-import com.wu.wuaicode.common.ResultUtils;
+import com.wu.wuthumb.common.BaseResponse;
+import com.wu.wuthumb.common.ResultUtils;
 import io.swagger.v3.oas.annotations.Hidden;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.ExceptionHandler;

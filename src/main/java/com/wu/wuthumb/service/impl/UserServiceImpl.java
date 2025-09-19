@@ -1,20 +1,24 @@
 package com.wu.wuthumb.service.impl;
 
+
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import com.mybatisflex.core.query.QueryWrapper;
-import com.mybatisflex.spring.service.impl.ServiceImpl;
-import com.wu.wuaicode.exception.BusinessException;
-import com.wu.wuaicode.exception.ErrorCode;
-import com.wu.wuaicode.mapper.UserMapper;
-import com.wu.wuaicode.model.dto.user.UserQueryRequest;
-import com.wu.wuaicode.model.entity.User;
-import com.wu.wuaicode.model.enums.UserRoleEnum;
-import com.wu.wuaicode.model.vo.user.LoginUserVO;
-import com.wu.wuaicode.model.vo.user.UserVO;
-import com.wu.wuaicode.service.UserService;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.wu.wuthumb.constant.CommonConstant;
+import com.wu.wuthumb.exception.BusinessException;
+import com.wu.wuthumb.exception.ErrorCode;
+import com.wu.wuthumb.mapper.UserMapper;
+import com.wu.wuthumb.model.dto.user.UserQueryRequest;
+import com.wu.wuthumb.model.entity.User;
+import com.wu.wuthumb.model.enums.UserRoleEnum;
+import com.wu.wuthumb.model.vo.user.LoginUserVO;
+import com.wu.wuthumb.model.vo.user.UserVO;
+import com.wu.wuthumb.service.UserService;
+import com.wu.wuthumb.utils.SqlUtils;
 import jakarta.servlet.http.HttpServletRequest;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 
@@ -22,7 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.wu.wuaicode.constant.UserConstant.USER_LOGIN_STATE;
+import static com.wu.wuthumb.constant.UserConstant.USER_LOGIN_STATE;
+
 
 /**
  * 用户 服务层实现。
@@ -30,7 +35,7 @@ import static com.wu.wuaicode.constant.UserConstant.USER_LOGIN_STATE;
  * @author Author: Xuehai Wu
  */
 @Service
-public class UserServiceImpl extends ServiceImpl<UserMapper, User>  implements UserService{
+public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
     /**
      * 用户注册
      * @param userAccount   用户账户
@@ -54,9 +59,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>  implements U
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "两次输入的密码不一致");
         }
         // 2. 检查是否重复
-        QueryWrapper queryWrapper = new QueryWrapper();
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("userAccount", userAccount);
-        long count = this.mapper.selectCountByQuery(queryWrapper);
+//        long count = this.mapper.selectCountByQuery(queryWrapper);
+        long count = this.count(queryWrapper);
         if (count > 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "账号重复");
         }
@@ -124,10 +130,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>  implements U
         // 2. 加密
         String encryptPassword = getEncryptPassword(userPassword);
         // 查询用户是否存在
-        QueryWrapper queryWrapper = new QueryWrapper();
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("userAccount", userAccount);
         queryWrapper.eq("userPassword", encryptPassword);
-        User user = this.mapper.selectOneByQuery(queryWrapper);
+        User user = this.getOne(queryWrapper);
         // 用户不存在
         if (user == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "用户不存在或密码错误");
@@ -211,7 +217,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>  implements U
      * @return
      */
     @Override
-    public QueryWrapper getQueryWrapper(UserQueryRequest userQueryRequest) {
+    public QueryWrapper<User> getQueryWrapper(UserQueryRequest userQueryRequest) {
         if (userQueryRequest == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "请求参数为空");
         }
@@ -222,13 +228,15 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>  implements U
         String userRole = userQueryRequest.getUserRole();
         String sortField = userQueryRequest.getSortField();
         String sortOrder = userQueryRequest.getSortOrder();
-        return QueryWrapper.create()
-                .eq("id", id)
-                .eq("userRole", userRole)
-                .like("userAccount", userAccount)
-                .like("userName", userName)
-                .like("userProfile", userProfile)
-                .orderBy(sortField, "ascend".equals(sortOrder));
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(id != null, "id", id);
+        queryWrapper.eq(StringUtils.isNotBlank(userRole), "userRole", userRole);
+        queryWrapper.eq(StringUtils.isNotBlank(userAccount), "userAccount", userAccount);
+        queryWrapper.like(StringUtils.isNotBlank(userProfile), "userProfile", userProfile);
+        queryWrapper.like(StringUtils.isNotBlank(userName), "userName", userName);
+        queryWrapper.orderBy(SqlUtils.validSortField(sortField), sortOrder.equals(CommonConstant.SORT_ORDER_ASC),
+                sortField);
+        return queryWrapper;
     }
 
 

@@ -1,4 +1,4 @@
-package com.wu.wuaicode.model.enums;
+package com.wu.wuthumb.model.enums;
 
 import cn.hutool.core.util.ObjUtil;
 import lombok.Getter;

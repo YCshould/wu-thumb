@@ -1,20 +1,21 @@
-package com.wu.wuaicode.controller;
+package com.wu.wuthumb.controller;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.mybatisflex.core.paginate.Page;
-import com.wu.wuaicode.annotation.AuthCheck;
-import com.wu.wuaicode.common.BaseResponse;
-import com.wu.wuaicode.common.DeleteRequest;
-import com.wu.wuaicode.common.ResultUtils;
-import com.wu.wuaicode.constant.UserConstant;
-import com.wu.wuaicode.exception.BusinessException;
-import com.wu.wuaicode.exception.ErrorCode;
-import com.wu.wuaicode.exception.ThrowUtils;
-import com.wu.wuaicode.model.dto.user.*;
-import com.wu.wuaicode.model.entity.User;
-import com.wu.wuaicode.model.vo.user.LoginUserVO;
-import com.wu.wuaicode.model.vo.user.UserVO;
-import com.wu.wuaicode.service.UserService;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.wu.wuthumb.annotation.AuthCheck;
+import com.wu.wuthumb.common.BaseResponse;
+import com.wu.wuthumb.common.DeleteRequest;
+import com.wu.wuthumb.common.ResultUtils;
+import com.wu.wuthumb.constant.UserConstant;
+import com.wu.wuthumb.exception.BusinessException;
+import com.wu.wuthumb.exception.ErrorCode;
+import com.wu.wuthumb.exception.ThrowUtils;
+import com.wu.wuthumb.model.dto.user.*;
+import com.wu.wuthumb.model.entity.User;
+import com.wu.wuthumb.model.vo.user.LoginUserVO;
+import com.wu.wuthumb.model.vo.user.UserVO;
+import com.wu.wuthumb.service.UserService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
@@ -162,11 +163,11 @@ public class UserController {
         ThrowUtils.throwIf(userQueryRequest == null, ErrorCode.PARAMS_ERROR);
         long pageNum = userQueryRequest.getPageNum();
         long pageSize = userQueryRequest.getPageSize();
-        Page<User> userPage = userService.page(Page.of(pageNum, pageSize),
+        Page<User> userPage = userService.page(new Page<>(pageNum, pageSize),
                 userService.getQueryWrapper(userQueryRequest));
         // 数据脱敏
         //1、首先创建一个新的Page对象，用于保存脱敏后的结果
-        Page<UserVO> userVOPage = new Page<>(pageNum, pageSize, userPage.getTotalRow());
+        Page<UserVO> userVOPage = new Page<>(pageNum, pageSize, userPage.getTotal());
         List<UserVO> userVOList = userService.getUserVOList(userPage.getRecords());
         userVOPage.setRecords(userVOList);
         return ResultUtils.success(userVOPage);

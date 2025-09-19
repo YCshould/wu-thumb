@@ -1,4 +1,4 @@
-package com.yupi.yuoj.config;
+package com.wu.wuthumb.config;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
  *
  */
 @Configuration
-@MapperScan("com.yupi.yuoj.mapper")
+@MapperScan("com.wu.wuthumb.mapper")
 public class MyBatisPlusConfig {
 
     /**

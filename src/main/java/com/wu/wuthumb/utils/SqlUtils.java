@@ -1,4 +1,4 @@
-package com.yupi.yuoj.utils;
+package com.wu.wuthumb.utils;
 
 import org.apache.commons.lang3.StringUtils;
 

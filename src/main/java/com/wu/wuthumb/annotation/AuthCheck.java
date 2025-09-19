@@ -1,4 +1,4 @@
-package com.wu.wuaicode.annotation;
+package com.wu.wuthumb.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

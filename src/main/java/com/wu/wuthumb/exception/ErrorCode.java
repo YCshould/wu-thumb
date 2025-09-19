@@ -1,4 +1,4 @@
-package com.wu.wuaicode.exception;
+package com.wu.wuthumb.exception;
 
 import lombok.Getter;
 

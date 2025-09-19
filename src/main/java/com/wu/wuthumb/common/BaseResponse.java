@@ -1,6 +1,6 @@
-package com.wu.wuaicode.common;
+package com.wu.wuthumb.common;
 
-import com.wu.wuaicode.exception.ErrorCode;
+import com.wu.wuthumb.exception.ErrorCode;
 import lombok.Data;
 
 import java.io.Serializable;

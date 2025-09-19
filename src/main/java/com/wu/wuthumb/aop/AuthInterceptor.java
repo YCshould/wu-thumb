@@ -1,11 +1,11 @@
-package com.wu.wuaicode.aop;
+package com.wu.wuthumb.aop;
 
-import com.wu.wuaicode.annotation.AuthCheck;
-import com.wu.wuaicode.exception.BusinessException;
-import com.wu.wuaicode.exception.ErrorCode;
-import com.wu.wuaicode.model.entity.User;
-import com.wu.wuaicode.model.enums.UserRoleEnum;
-import com.wu.wuaicode.service.UserService;
+import com.wu.wuthumb.annotation.AuthCheck;
+import com.wu.wuthumb.exception.BusinessException;
+import com.wu.wuthumb.exception.ErrorCode;
+import com.wu.wuthumb.model.entity.User;
+import com.wu.wuthumb.model.enums.UserRoleEnum;
+import com.wu.wuthumb.service.UserService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.aspectj.lang.ProceedingJoinPoint;

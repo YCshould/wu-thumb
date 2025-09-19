@@ -1,4 +1,4 @@
-package com.wu.wuaicode.constant;
+package com.wu.wuthumb.constant;
 
 public interface UserConstant {
 

@@ -1,11 +1,12 @@
-package com.wu.wuaicode.service;
+package com.wu.wuthumb.service;
 
-import com.mybatisflex.core.query.QueryWrapper;
-import com.mybatisflex.core.service.IService;
-import com.wu.wuaicode.model.dto.user.UserQueryRequest;
-import com.wu.wuaicode.model.entity.User;
-import com.wu.wuaicode.model.vo.user.LoginUserVO;
-import com.wu.wuaicode.model.vo.user.UserVO;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.wu.wuthumb.model.dto.user.UserQueryRequest;
+import com.wu.wuthumb.model.entity.User;
+import com.wu.wuthumb.model.vo.user.LoginUserVO;
+import com.wu.wuthumb.model.vo.user.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
@@ -85,6 +86,6 @@ public interface UserService extends IService<User> {
      * @param userQueryRequest
      * @return
      */
-    QueryWrapper getQueryWrapper(UserQueryRequest userQueryRequest);
+    QueryWrapper<User> getQueryWrapper(UserQueryRequest userQueryRequest);
 
 }

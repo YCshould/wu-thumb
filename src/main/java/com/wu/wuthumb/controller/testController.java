@@ -7,17 +7,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/wx")
+@RequestMapping("/test")
 @Slf4j
-public class WxController {
+public class testController {
 
-    @GetMapping("/test")
-    public String test(@RequestParam("signature") String signature,
-                     @RequestParam("timestamp") String timestamp,
-                     @RequestParam("nonce") String nonce,
-                     @RequestParam("echostr") String echostr
-                     ) {
-        log.info("服务器端接受的echostr:{}",  echostr);
-        return echostr;
+    @GetMapping("/ok")
+    public String test() {
+        return "OK";
     }
 }
