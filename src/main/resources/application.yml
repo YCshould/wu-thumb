@@ -6,6 +6,13 @@ spring:
     url: jdbc:mysql://localhost:3306/wu_thumb
     username: root
     password: 20010518
+  data:
+    redis:
+      host: localhost # Redis服务器的主机地址
+      port: 6379 # Redis服务器的端口号
+      database: 2 # Redis数据库的索引
+      timeout: 2000ms # 连接Redis服务器的超时时间
+
 server:
   port: 8123
   servlet:
