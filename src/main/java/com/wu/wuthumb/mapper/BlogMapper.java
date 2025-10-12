@@ -2,6 +2,9 @@ package com.wu.wuthumb.mapper;
 
 import com.wu.wuthumb.model.entity.Blog;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.Map;
 
 /**
 * @author WuXHa
@@ -10,8 +13,13 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @Entity com.wu.wuthumb.model.entity.Blog
 */
 public interface BlogMapper extends BaseMapper<Blog> {
-
+    /**
+     * 批量更新点赞数
+     * @param countMap
+     */
+    void batchUpdateThumbCount(@Param("countMap") Map<Long, Long> countMap);
 }
+
 
 
 

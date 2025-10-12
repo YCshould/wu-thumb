@@ -20,12 +20,28 @@ public interface ThumbService extends IService<Thumb> {
     Boolean doThumb(DoThumbRequest doThumbRequest, HttpServletRequest request);
 
     /**
+     * 点赞redis实现点赞,后通过定时任务同步到数据库
+     * @param doThumbRequest
+     * @param request
+     * @return
+     */
+    Boolean doThumbWithRedis(DoThumbRequest doThumbRequest, HttpServletRequest request);
+
+    /**
      * 取消点赞
      * @param doThumbRequest
      * @param request
      * @return {@link Boolean }
      */
     Boolean undoThumb(DoThumbRequest doThumbRequest, HttpServletRequest request);
+
+    /**
+     * 取消点赞redis实现取消点赞,后通过定时任务同步到数据库
+     * @param doThumbRequest
+     * @param request
+     * @return
+     */
+    Boolean undoThumbWithRedis(DoThumbRequest doThumbRequest, HttpServletRequest request);
 
     /**
      * 判断用户是否已经点赞过

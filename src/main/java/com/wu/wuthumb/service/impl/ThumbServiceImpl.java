@@ -1,7 +1,10 @@
 package com.wu.wuthumb.service.impl;
 
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import com.wu.wuthumb.constant.RedisLuaScriptConstant;
 import com.wu.wuthumb.constant.ThumbConstant;
 import com.wu.wuthumb.exception.BusinessException;
 import com.wu.wuthumb.exception.ErrorCode;
@@ -9,20 +12,21 @@ import com.wu.wuthumb.model.dto.thumb.DoThumbRequest;
 import com.wu.wuthumb.model.entity.Thumb;
 import com.wu.wuthumb.model.entity.Blog;
 import com.wu.wuthumb.model.entity.User;
+import com.wu.wuthumb.model.enums.LuaStatusEnum;
 import com.wu.wuthumb.service.BlogService;
 import com.wu.wuthumb.service.ThumbService;
 import com.wu.wuthumb.mapper.ThumbMapper;
 import com.wu.wuthumb.service.UserService;
+import com.wu.wuthumb.utils.RedisKeyUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.concurrent.TimeUnit;
+import java.util.Arrays;
+
 
 /**
 * @author WuXHa
@@ -33,7 +37,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @RequiredArgsConstructor
 public class ThumbServiceImpl extends ServiceImpl<ThumbMapper, Thumb>
-    implements ThumbService{
+    implements ThumbService {
 
     /**
      * 依赖项在对象创建时通过构造器一次性注入，不可变（因为字段是final），符合不可变性和线程安全的最佳实践。
@@ -48,8 +52,10 @@ public class ThumbServiceImpl extends ServiceImpl<ThumbMapper, Thumb>
 
     private final RedisTemplate<String, Object> redisTemplate;
 
+
     /**
      * 判断用户是否点赞
+     *
      * @param blogId
      * @param userId
      * @return
@@ -62,6 +68,7 @@ public class ThumbServiceImpl extends ServiceImpl<ThumbMapper, Thumb>
 
     /**
      * 点赞
+     *
      * @param doThumbRequest
      * @param request
      * @return
@@ -97,13 +104,14 @@ public class ThumbServiceImpl extends ServiceImpl<ThumbMapper, Thumb>
                 thumb.setBlogId(blogId);
                 // 更新成功才执行，点赞成功后还要更新redis
                 boolean success = update && this.save(thumb);
-                if(success){
+                if (success) {
                     redisTemplate.opsForHash().put(ThumbConstant.USER_THUMB_KEY_PREFIX + loginUser.getId().toString(), blogId.toString(), thumb.getId());
                 }
                 return success;
             });
         }
     }
+
 
 //    /**
 //     * 分布式锁实现点赞
@@ -160,6 +168,7 @@ public class ThumbServiceImpl extends ServiceImpl<ThumbMapper, Thumb>
 
     /**
      * 取消点赞
+     *
      * @param doThumbRequest
      * @param request
      * @return
@@ -182,7 +191,7 @@ public class ThumbServiceImpl extends ServiceImpl<ThumbMapper, Thumb>
 //                        .eq(Thumb::getBlogId, blogId)
 //                        .exists();
                 Object thumbObj = redisTemplate.opsForHash().get(ThumbConstant.USER_THUMB_KEY_PREFIX + loginUser.getId().toString(), blogId.toString());
-                if(thumbObj == null){
+                if (thumbObj == null) {
                     throw new RuntimeException("用户还未点赞");
                 }
                 Long thumbId = Long.valueOf(thumbObj.toString());
@@ -194,7 +203,7 @@ public class ThumbServiceImpl extends ServiceImpl<ThumbMapper, Thumb>
 
                 // 更新成功才执行，取消点赞成功后还要更新redis
                 boolean failed = update && this.removeById(thumbId);
-                if(failed){
+                if (failed) {
                     redisTemplate.opsForHash().delete(ThumbConstant.USER_THUMB_KEY_PREFIX + loginUser.getId(), blogId.toString());
                 }
                 return failed;
@@ -203,6 +212,76 @@ public class ThumbServiceImpl extends ServiceImpl<ThumbMapper, Thumb>
     }
 
 
+    /**
+     * 点赞redis实现点赞,后通过定时任务同步到数据库
+     *
+     * @param doThumbRequest
+     * @param request
+     * @return
+     */
+    @Override
+    public Boolean doThumbWithRedis(DoThumbRequest doThumbRequest, HttpServletRequest request) {
+        if (doThumbRequest == null || doThumbRequest.getBlogId() == null) {
+            throw new RuntimeException("参数错误");
+        }
+        User loginUser = userService.getLoginUser(request);
+        Long blogId = doThumbRequest.getBlogId();
+        Long userId = loginUser.getId();
+        String timeSlice=getTimeSlice();
+        String tempThumbKey = RedisKeyUtil.getTempThumbKey(timeSlice);
+        String userThumbKey = RedisKeyUtil.getUserThumbKey(userId);
+
+        //执行Lua脚本，将点赞信息存入redis
+        Long executeResult = redisTemplate.execute(RedisLuaScriptConstant.THUMB_SCRIPT,
+                Arrays.asList(tempThumbKey, userThumbKey),
+                userId,
+                blogId);
+        //判断执行结果
+        if(executeResult== LuaStatusEnum.FAIL.getValue()){
+            throw new BusinessException(ErrorCode.OPERATION_ERROR,"点赞失败");
+        }
+        return executeResult == LuaStatusEnum.SUCCESS.getValue();
+    }
+
+
+    /**
+     * 取消点赞
+     * @param doThumbRequest
+     * @param request
+     * @return
+     */
+    @Override
+    public Boolean undoThumbWithRedis(DoThumbRequest doThumbRequest, HttpServletRequest request) {
+        if (doThumbRequest == null || doThumbRequest.getBlogId() == null) {
+            throw new RuntimeException("参数错误");
+        }
+        User loginUser = userService.getLoginUser(request);
+        Long blogId = doThumbRequest.getBlogId();
+        Long userId = loginUser.getId();
+        String timeSlice=getTimeSlice();
+        String tempThumbKey = RedisKeyUtil.getTempThumbKey(timeSlice);
+        String userThumbKey = RedisKeyUtil.getUserThumbKey(userId);
+
+        //执行Lua脚本，将点赞信息存入redis
+        Long executeResult = redisTemplate.execute(RedisLuaScriptConstant.UNTHUMB_SCRIPT,
+                Arrays.asList(tempThumbKey, userThumbKey),
+                userId,
+                blogId);
+        //判断执行结果
+        if(executeResult== LuaStatusEnum.FAIL.getValue()){
+            throw new BusinessException(ErrorCode.OPERATION_ERROR,"取消点赞失败");
+        }
+        return executeResult == LuaStatusEnum.SUCCESS.getValue();
+        }
+
+    /**
+     * 获取时间片
+     * @return
+     */
+    private String getTimeSlice() {
+        DateTime date = DateUtil.date();
+        return DateUtil.format(date, "HH:mm:")+(DateUtil.second(date)/10)*10;
+    }
 }
 
 

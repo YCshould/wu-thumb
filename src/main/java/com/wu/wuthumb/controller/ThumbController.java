@@ -19,13 +19,13 @@ public class ThumbController {
   
     @PostMapping("/do")
     public BaseResponse<Boolean> doThumb(@RequestBody DoThumbRequest doThumbRequest, HttpServletRequest request) {
-        Boolean success = thumbService.doThumb(doThumbRequest, request);
+        Boolean success = thumbService.doThumbWithRedis(doThumbRequest, request);
         return ResultUtils.success(success);
     }
 
     @PostMapping("/undo")
     public BaseResponse<Boolean> undoThumb(@RequestBody DoThumbRequest doThumbRequest, HttpServletRequest request) {
-        Boolean success = thumbService.undoThumb(doThumbRequest, request);
+        Boolean success = thumbService.undoThumbWithRedis(doThumbRequest, request);
         return ResultUtils.success(success);
     }
 }
